@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pronostics MotoGP 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* Styles généraux */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1, h2, h3 {
+            color: #d40000;
+            margin-bottom: 20px;
+        }
+        
+        /* Styles pour la page de connexion */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #d40000, #000);
+        }
+        
+        .login-form {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #d40000;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #a80000;
+        }
+        
+        /* Styles pour la page principale */
+        .header {
+            background-color: #000;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: white;
+        }
+        
+        .user-info {
+            text-align: right;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        
+        .gp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .gp-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .gp-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gp-flag {
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 80px;
+        }
+        
+        .gp-info {
+            padding: 15px;
+        }
+        
+        .gp-name {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .gp-date {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .gp-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-upcoming {
+            background-color: #e0e0e0;
+            color: #666;
+        }
+        
+        .status-ongoing {
+            background-color: #ffcc00;
+            color: #000;
+        }
+        
+        .status-completed {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        /* Styles pour la modale de pronostics */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        .prediction-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .prediction-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .rider-select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .rider-select.duplicate {
+            border-color: #ff0000;
+            background-color: #fff5f5;
+        }
+        
+        .error-message {
+            color: #ff0000;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .bonus-question {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .bonus-question h3 {
+            color: #d40000;
+        }
+        
+        .bonus-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .bonus-option {
+            padding: 10px 15px;
+            background-color: #eee;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .bonus-option.selected {
+            background-color: #d40000;
+            color: white;
+        }
+        
+        .save-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #d40000;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .save-btn:hover {
+            background-color: #a80000;
+        }
+        
+        .save-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .disabled-card {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .admin-panel {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 2px solid #d40000;
+        }
+        
+        .admin-panel h3 {
+            color: #d40000;
+            margin-bottom: 15px;
+        }
+        
+        .download-btn {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .download-btn:hover {
+            background-color: #218838;
+        }
+        
+        /* Styles pour la page de configuration */
+        .config-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .config-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .config-btn {
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .config-btn:hover {
+            background-color: #0069d9;
+        }
+        
+        .config-btn.reset {
+            background-color: #6c757d;
+        }
+        
+        .config-btn.reset:hover {
+            background-color: #5a6268;
+        }
+        
+        .config-btn.test {
+            background-color: #17a2b8;
+        }
+        
+        .config-btn.test:hover {
+            background-color: #138496;
+        }
+        
+        .gp-selector {
+            margin-bottom: 20px;
+        }
+        
+        .gp-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .category-config {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .category-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            font-size: 20px;
+        }
+        
+        .status-open {
+            color: #28a745;
+        }
+        
+        .status-closing {
+            color: #ffc107;
+        }
+        
+        .status-closed {
+            color: #dc3545;
+        }
+        
+        .category-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .control-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .control-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .time-remaining {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .test-results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .test-results h3 {
+            margin-bottom: 15px;
+        }
+        
+        .test-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .test-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .test-status {
+            font-weight: bold;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .nav-tab.active {
+            background-color: white;
+            border-color: #ddd;
+            border-bottom-color: white;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .gp-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .modal-content {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            
+            .config-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .category-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page de connexion -->
+    <div id="loginPage" class="login-container">
+        <div class="login-form">
+            <h2>Connexion / Inscription</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="pseudo">Pseudo</label>
+                    <input type="text" id="pseudo" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn">Se connecter / S'inscrire</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Page principale (cachée initialement) -->
+    <div id="mainPage" style="display: none;">
+        <header class="header">
+            <div class="container">
+                <h1>Pronostics MotoGP 2026</h1>
+                <p>Faites vos pronostics pour chaque Grand Prix de la saison</p>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="user-info" id="userInfo">
+                <!-- Informations utilisateur -->
+            </div>
+            
+            <!-- Navigation par onglets -->
+            <div class="nav-tabs">
+                <div class="nav-tab active" data-tab="calendar">Calendrier</div>
+                <div class="nav-tab" data-tab="configTabContent" id="configTab" style="display: none;">Configuration</div>
+            </div>
+            
+            <!-- Onglet Calendrier -->
+            <div id="calendarTab" class="tab-content active">
+                <h2>Calendrier MotoGP 2026</h2>
+                <div class="gp-grid" id="gpGrid">
+                    <!-- Les GP seront ajoutés dynamiquement -->
+                </div>
+                
+                <!-- Panel administrateur -->
+                <div class="admin-panel" id="adminPanel" style="display: none;">
+                    <h3>Panel Administrateur</h3>
+                    <button class="download-btn" id="downloadAllPredictions">Télécharger tous les pronostics (Excel)</button>
+                    <button class="download-btn" id="downloadGPData">Télécharger données GP (Excel)</button>
+                    <button class="download-btn" id="downloadUsers">Télécharger liste utilisateurs (Excel)</button>
+                </div>
+            </div>
+            
+            <!-- Onglet Configuration (Administrateur) -->
+            <div id="configTabContent" class="tab-content">
+                <h2>Configuration des clôtures</h2>
+                <div class="config-container">
+                    <div class="config-header">
+                        <h3>Dates et heures de clôture par catégorie</h3>
+                        <div class="config-actions">
+                            <button class="config-btn test" id="testAllClosures">Tester toutes les clôtures</button>
+                            <button class="config-btn reset" id="resetToDefaults">Réinitialiser aux valeurs par défaut</button>
+                            <button class="config-btn" id="saveAllConfig">Sauvegarder toutes les configurations</button>
+                        </div>
+                    </div>
+                    
+                    <div class="gp-selector">
+                        <label for="configGPSelect">Sélectionnez un Grand Prix:</label>
+                        <select id="configGPSelect">
+                            <!-- Options ajoutées dynamiquement -->
+                        </select>
+                    </div>
+                    
+                    <div id="categoryConfigs">
+                        <!-- Configuration des catégories ajoutée dynamiquement -->
+                    </div>
+                    
+                    <div class="test-results" id="testResults" style="display: none;">
+                        <h3>Résultats du test</h3>
+                        <div id="testResultsContent">
+                            <!-- Résultats ajoutés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale pour les pronostics -->
+    <div id="predictionModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalTitle">Pronostics pour le Grand Prix</h2>
+            
+            <div class="prediction-section" id="q1-section">
+                <h3>Qualification 1</h3>
+                <select class="rider-select" id="q1-1">
+                    <option value="">Sélectionnez le 1er</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="q1-2">
+                    <option value="">Sélectionnez le 2ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="q1-3">
+                    <option value="">Sélectionnez le 3ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <div class="error-message" id="q1-error">
+                    ⚠️ Un pilote ne peut être sélectionné qu'une seule fois dans la Qualification 1
+                </div>
+            </div>
+            
+            <div class="prediction-section" id="q2-section">
+                <h3>Qualification 2</h3>
+                <select class="rider-select" id="q2-1">
+                    <option value="">Sélectionnez le 1er</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="q2-2">
+                    <option value="">Sélectionnez le 2ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="q2-3">
+                    <option value="">Sélectionnez le 3ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <div class="error-message" id="q2-error">
+                    ⚠️ Un pilote ne peut être sélectionné qu'une seule fois dans la Qualification 2
+                </div>
+            </div>
+            
+            <div class="prediction-section" id="sprint-section">
+                <h3>Sprint</h3>
+                <select class="rider-select" id="sprint-1">
+                    <option value="">Sélectionnez le 1er</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="sprint-2">
+                    <option value="">Sélectionnez le 2ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="sprint-3">
+                    <option value="">Sélectionnez le 3ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <div class="error-message" id="sprint-error">
+                    ⚠️ Un pilote ne peut être sélectionné qu'une seule fois dans le Sprint
+                </div>
+            </div>
+            
+            <div class="prediction-section" id="race-section">
+                <h3>Course</h3>
+                <select class="rider-select" id="race-1">
+                    <option value="">Sélectionnez le 1er</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="race-2">
+                    <option value="">Sélectionnez le 2ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <select class="rider-select" id="race-3">
+                    <option value="">Sélectionnez le 3ème</option>
+                    <!-- Options ajoutées dynamiquement -->
+                </select>
+                <div class="error-message" id="race-error">
+                    ⚠️ Un pilote ne peut être sélectionné qu'une seule fois dans la Course
+                </div>
+            </div>
+            
+            <div class="bonus-question" id="bonus-section">
+                <h3>Question Bonus</h3>
+                <p id="bonusQuestion">Quel pilote réalisera le tour le plus rapide de la course ?</p>
+                <div class="bonus-options" id="bonusOptions">
+                    <!-- Options ajoutées dynamiquement -->
+                </div>
+            </div>
+            
+            <button class="save-btn" id="savePredictions">Enregistrer les pronostics</button>
+        </div>
+    </div>
+
+    <script>
+        // Données des Grands Prix MotoGP 2026 (mis à jour)
+        const grandPrix = [
+            { id: 1, name: "Grand Prix de Thaïlande", country: "Thaïlande", flag: "🇹🇭", date: "27 février - 1er mars 2026", status: "upcoming" },
+            { id: 2, name: "Grand Prix du Brésil", country: "Brésil", flag: "🇧🇷", date: "20 - 22 mars 2026", status: "upcoming" },
+            { id: 3, name: "Grand Prix des États-Unis", country: "USA", flag: "🇺🇸", date: "27 - 29 mars 2026", status: "upcoming" },
+            { id: 4, name: "Grand Prix du Qatar", country: "Qatar", flag: "🇶🇦", date: "10 - 12 avril 2026", status: "upcoming" },
+            { id: 5, name: "Grand Prix d'Espagne (Jerez)", country: "Espagne", flag: "🇪🇸", date: "24 - 26 avril 2026", status: "upcoming" },
+            { id: 6, name: "Grand Prix de France", country: "France", flag: "🇫🇷", date: "8 - 10 mai 2026", status: "upcoming" },
+            { id: 7, name: "Grand Prix de Catalogne", country: "Espagne", flag: "🇪🇸", date: "15 - 17 mai 2026", status: "upcoming" },
+            { id: 8, name: "Grand Prix d'Italie", country: "Italie", flag: "🇮🇹", date: "29 - 31 mai 2026", status: "upcoming" },
+            { id: 9, name: "Grand Prix de Hongrie", country: "Hongrie", flag: "🇭🇺", date: "5 - 7 juin 2026", status: "upcoming" },
+            { id: 10, name: "Grand Prix de Tchéquie", country: "Tchéquie", flag: "🇨🇿", date: "19 - 21 juin 2026", status: "upcoming" },
+            { id: 11, name: "Grand Prix des Pays-Bas", country: "Pays-Bas", flag: "🇳🇱", date: "26 - 28 juin 2026", status: "upcoming" },
+            { id: 12, name: "Grand Prix d'Allemagne", country: "Allemagne", flag: "🇩🇪", date: "10 - 12 juillet 2026", status: "upcoming" },
+            { id: 13, name: "Grand Prix de Grande-Bretagne", country: "Royaume-Uni", flag: "🇬🇧", date: "7 - 9 août 2026", status: "upcoming" },
+            { id: 14, name: "Grand Prix d'Aragon", country: "Espagne", flag: "🇪🇸", date: "28 - 30 août 2026", status: "upcoming" },
+            { id: 15, name: "Grand Prix de Saint-Marin", country: "Saint-Marin", flag: "🇸🇲", date: "11 - 13 septembre 2026", status: "upcoming" },
+            { id: 16, name: "Grand Prix d'Autriche", country: "Autriche", flag: "🇦🇹", date: "18 - 20 septembre 2026", status: "upcoming" },
+            { id: 17, name: "Grand Prix du Japon", country: "Japon", flag: "🇯🇵", date: "2 - 4 octobre 2026", status: "upcoming" },
+            { id: 18, name: "Grand Prix d'Indonésie", country: "Indonésie", flag: "🇮🇩", date: "9 - 11 octobre 2026", status: "upcoming" },
+            { id: 19, name: "Grand Prix d'Australie", country: "Australie", flag: "🇦🇺", date: "23 - 25 octobre 2026", status: "upcoming" },
+            { id: 20, name: "Grand Prix de Malaisie", country: "Malaisie", flag: "🇲🇾", date: "30 octobre - 1er novembre 2026", status: "upcoming" },
+            { id: 21, name: "Grand Prix du Portugal", country: "Portugal", flag: "🇵🇹", date: "13 - 15 novembre 2026", status: "upcoming" },
+            { id: 22, name: "Grand Prix de Valence", country: "Espagne", flag: "🇪🇸", date: "20 - 22 novembre 2026", status: "upcoming" }
+        ];
+
+        // Pilotes MotoGP (exemple)
+        const riders = [
+            "Marc Márquez","Pedro Acosta","Jorge Martín","Fabio Quartararo",
+            "Joan Mir","Álex Márquez","Fabio Di Giannantonio","Maverick Viñales",
+            "Raúl Fernández","Johann Zarco","Toprak Razgatlioglu","Pecco Bagnaia",
+            "Brad Binder","Marco Bezzecchi","Álex Rins","Luca Marini",
+            "Fermín Aldeguer","Franco Morbidelli","Enea Bastianini","Ai Ogura",
+            "Diogo Moreira","Jack Miller",
+        ];
+
+        // Questions bonus possibles
+        const bonusQuestions = [
+            "Quel pilote réalisera le tour le plus rapide de la course ?",
+            "Combien de pilotes abandonneront pendant la course ?",
+            "Quelle sera la différence de temps entre le 1er et le 2ème en fin de course ?",
+            "Quelle équipe marquera le plus de points ce week-end ?"
+        ];
+
+        // Catégories de pronostics
+        const categories = [
+            { id: 'q1', name: 'Qualification 1', defaultOffset: 24 }, // 24 heures avant
+            { id: 'q2', name: 'Qualification 2', defaultOffset: 12 }, // 12 heures avant
+            { id: 'sprint', name: 'Sprint', defaultOffset: 6 }, // 6 heures avant
+            { id: 'race', name: 'Course', defaultOffset: 3 }, // 3 heures avant
+            { id: 'bonus', name: 'Question Bonus', defaultOffset: 3 } // 3 heures avant
+        ];
+
+        // Éléments DOM
+        const loginPage = document.getElementById('loginPage');
+        const mainPage = document.getElementById('mainPage');
+        const loginForm = document.getElementById('loginForm');
+        const gpGrid = document.getElementById('gpGrid');
+        const predictionModal = document.getElementById('predictionModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModal = document.querySelector('.close-modal');
+        const savePredictionsBtn = document.getElementById('savePredictions');
+        const bonusOptions = document.getElementById('bonusOptions');
+        const userInfo = document.getElementById('userInfo');
+        const adminPanel = document.getElementById('adminPanel');
+        const downloadAllPredictions = document.getElementById('downloadAllPredictions');
+        const downloadGPData = document.getElementById('downloadGPData');
+        const downloadUsers = document.getElementById('downloadUsers');
+        const configTab = document.getElementById('configTab');
+        const configGPSelect = document.getElementById('configGPSelect');
+        const categoryConfigs = document.getElementById('categoryConfigs');
+        const testAllClosures = document.getElementById('testAllClosures');
+        const resetToDefaults = document.getElementById('resetToDefaults');
+        const saveAllConfig = document.getElementById('saveAllConfig');
+        const testResults = document.getElementById('testResults');
+        const testResultsContent = document.getElementById('testResultsContent');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Variables globales
+        let currentGP = null;
+        let currentUser = null;
+        let allUsers = JSON.parse(localStorage.getItem('allUsers')) || [];
+        let allPredictions = JSON.parse(localStorage.getItem('allPredictions')) || {};
+        let closureConfigs = JSON.parse(localStorage.getItem('closureConfigs')) || {};
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier si l'utilisateur est déjà connecté
+            if (localStorage.getItem('userLoggedIn') === 'true') {
+                const userEmail = localStorage.getItem('userEmail');
+                currentUser = allUsers.find(user => user.email === userEmail) || { email: userEmail };
+                showMainPage();
+            }
+
+            // Événement de connexion
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const pseudo = document.getElementById('pseudo').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                // Vérifier si l'utilisateur existe
+                let user = allUsers.find(u => u.email === email);
+                
+                if (!user) {
+                    // Créer un nouvel utilisateur
+                    user = {
+                        pseudo: pseudo,
+                        email: email,
+                        password: password,
+                        registrationDate: new Date().toISOString(),
+                        isAdmin: allUsers.length === 0 // Le premier utilisateur est admin
+                    };
+                    allUsers.push(user);
+                    localStorage.setItem('allUsers', JSON.stringify(allUsers));
+                } else if (user.password !== password) {
+                    alert('Mot de passe incorrect');
+                    return;
+                }
+                
+                currentUser = user;
+                
+                // Enregistrer la connexion
+                localStorage.setItem('userPseudo', pseudo);
+                localStorage.setItem('userEmail', email);
+                localStorage.setItem('userPassword', password);
+                localStorage.setItem('userLoggedIn', 'true');
+                
+                showMainPage();
+            });
+
+            // Fermer la modale
+            closeModal.addEventListener('click', function() {
+                predictionModal.style.display = 'none';
+            });
+
+            // Sauvegarder les pronostics
+            savePredictionsBtn.addEventListener('click', function() {
+                if (validatePredictions()) {
+                    saveUserPredictions();
+                }
+            });
+
+            // Boutons d'export Excel
+            downloadAllPredictions.addEventListener('click', function() {
+                exportAllPredictionsToExcel();
+            });
+
+            downloadGPData.addEventListener('click', function() {
+                exportGPDataToExcel();
+            });
+
+            downloadUsers.addEventListener('click', function() {
+                exportUsersToExcel();
+            });
+
+            // Écouteurs d'événements pour la validation en temps réel
+            document.querySelectorAll('.rider-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    validatePredictions();
+                });
+            });
+
+            // Navigation par onglets
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Activer l'onglet sélectionné
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Afficher le contenu correspondant
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Afficher le bon contenu en fonction du data-tab
+                    if (tabId === 'calendar') {
+                        document.getElementById('calendarTab').classList.add('active');
+                    } else if (tabId === 'configTabContent') {
+                        document.getElementById('configTabContent').classList.add('active');
+                    }
+                });
+            });
+
+            // Configuration des clôtures
+            testAllClosures.addEventListener('click', function() {
+                testAllCategoryClosures();
+            });
+
+            resetToDefaults.addEventListener('click', function() {
+                resetClosureConfigsToDefaults();
+            });
+
+            saveAllConfig.addEventListener('click', function() {
+                saveAllClosureConfigs();
+            });
+
+            configGPSelect.addEventListener('change', function() {
+                loadGPClosureConfig(this.value);
+            });
+
+            // Charger les GP
+            loadGrandPrix();
+            
+            // Charger les pilotes dans les sélecteurs
+            loadRidersInSelectors();
+            
+            // Charger la configuration des GP
+            loadGPClosureConfigs();
+            
+            // Simuler le statut des GP (pour la démonstration)
+            simulateGPStatus();
+        });
+
+        // Afficher la page principale
+        function showMainPage() {
+            loginPage.style.display = 'none';
+            mainPage.style.display = 'block';
+            
+            // Afficher les informations utilisateur
+            userInfo.innerHTML = `
+                Connecté en tant que: <strong>${currentUser.pseudo || currentUser.email}</strong>
+                ${currentUser.isAdmin ? ' (Administrateur)' : ''}
+                <button class="btn" style="margin-left: 20px; width: auto; padding: 5px 15px;" onclick="logout()">Déconnexion</button>
+            `;
+            
+            // Afficher le panel admin si l'utilisateur est admin
+            if (currentUser.isAdmin) {
+                adminPanel.style.display = 'block';
+                configTab.style.display = 'block';
+            }
+        }
+
+        // Déconnexion
+        function logout() {
+            localStorage.setItem('userLoggedIn', 'false');
+            location.reload();
+        }
+
+        // Charger la liste des GP
+        function loadGrandPrix() {
+            gpGrid.innerHTML = '';
+            
+            grandPrix.forEach(gp => {
+                const gpCard = document.createElement('div');
+                gpCard.className = 'gp-card';
+                
+                // Déterminer la classe de statut
+                let statusClass = '';
+                let statusText = '';
+                
+                switch(gp.status) {
+                    case 'upcoming':
+                        statusClass = 'status-upcoming';
+                        statusText = 'À venir';
+                        break;
+                    case 'ongoing':
+                        statusClass = 'status-ongoing';
+                        statusText = 'En cours';
+                        break;
+                    case 'completed':
+                        statusClass = 'status-completed';
+                        statusText = 'Terminé';
+                        break;
+                }
+                
+                gpCard.innerHTML = `
+                    <div class="gp-flag">
+                        ${gp.flag}
+                    </div>
+                    <div class="gp-info">
+                        <div class="gp-name">${gp.name}</div>
+                        <div class="gp-date">${gp.date}</div>
+                        <span class="gp-status ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+                
+                // Désactiver les GP terminés
+                if (gp.status === 'completed') {
+                    gpCard.classList.add('disabled-card');
+                } else {
+                    gpCard.addEventListener('click', function() {
+                        openPredictionModal(gp);
+                    });
+                }
+                
+                gpGrid.appendChild(gpCard);
+            });
+        }
+
+        // Charger les pilotes dans les sélecteurs
+        function loadRidersInSelectors() {
+            const riderSelects = document.querySelectorAll('.rider-select');
+            
+            riderSelects.forEach(select => {
+                // Vider le sélecteur sauf la première option
+                while (select.children.length > 1) {
+                    select.removeChild(select.lastChild);
+                }
+                
+                // Ajouter les pilotes
+                riders.forEach(rider => {
+                    const option = document.createElement('option');
+                    option.value = rider;
+                    option.textContent = rider;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Ouvrir la modale de pronostics
+        function openPredictionModal(gp) {
+            currentGP = gp;
+            modalTitle.textContent = `Pronostics pour le ${gp.name}`;
+            
+            // Vérifier les clôtures par catégorie
+            checkCategoryClosures(gp.id);
+            
+            // Réinitialiser la validation
+            resetValidation();
+            
+            // Charger les pronostics existants s'ils existent
+            loadUserPredictions(gp.id);
+            
+            // Définir une question bonus aléatoire
+            const bonusQuestion = document.getElementById('bonusQuestion');
+            const randomQuestion = bonusQuestions[Math.floor(Math.random() * bonusQuestions.length)];
+            bonusQuestion.textContent = randomQuestion;
+            
+            // Charger les options pour la question bonus
+            loadBonusOptions(randomQuestion);
+            
+            // Valider les pronostics initiaux
+            validatePredictions();
+            
+            // Afficher la modale
+            predictionModal.style.display = 'block';
+        }
+
+        // Vérifier les clôtures par catégorie
+        function checkCategoryClosures(gpId) {
+            const gpConfig = closureConfigs[gpId] || {};
+            
+            categories.forEach(category => {
+                const section = document.getElementById(`${category.id}-section`);
+                if (!section) return;
+                
+                const closureTime = gpConfig[category.id];
+                
+                // Réinitialiser l'affichage de la section
+                section.style.opacity = '1';
+                section.querySelectorAll('select').forEach(element => {
+                    element.disabled = false;
+                });
+                
+                // Récupérer le titre h3 et nettoyer le texte (enlever les anciens statuts)
+                const h3 = section.querySelector('h3');
+                if (h3) {
+                    const originalText = h3.textContent.split('🔴')[0].split('🟡')[0].split('🟢')[0].trim();
+                    h3.innerHTML = originalText;
+                    
+                    if (closureTime) {
+                        const now = new Date();
+                        const closureDate = new Date(closureTime);
+                        
+                        if (now > closureDate) {
+                            // Catégorie fermée
+                            section.style.opacity = '0.6';
+                            section.querySelectorAll('select').forEach(element => {
+                                element.disabled = true;
+                            });
+                            h3.innerHTML += ' <span style="color: #dc3545;">🔴 FERMÉ</span>';
+                        } else {
+                            // Catégorie ouverte
+                            const timeRemaining = closureDate - now;
+                            const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                            const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                            
+                            if (hoursRemaining < 2) {
+                                // Bientôt fermé
+                                h3.innerHTML += ` <span style="color: #ffc107;">🟡 FERMÉ DANS ${hoursRemaining}h${minutesRemaining}m</span>`;
+                            } else {
+                                // Ouvert
+                                h3.innerHTML += ` <span style="color: #28a745;">🟢 OUVERT</span>`;
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Charger les options pour la question bonus
+        function loadBonusOptions(question) {
+            bonusOptions.innerHTML = '';
+            
+            if (question.includes("pilote")) {
+                // Si la question concerne un pilote
+                riders.forEach(rider => {
+                    const option = document.createElement('div');
+                    option.className = 'bonus-option';
+                    option.textContent = rider;
+                    option.addEventListener('click', function() {
+                        // Désélectionner toutes les options
+                        document.querySelectorAll('.bonus-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        // Sélectionner cette option
+                        option.classList.add('selected');
+                    });
+                    bonusOptions.appendChild(option);
+                });
+            } else if (question.includes("combien")) {
+                // Si la question demande un nombre
+                for (let i = 0; i <= 10; i++) {
+                    const option = document.createElement('div');
+                    option.className = 'bonus-option';
+                    option.textContent = i;
+                    option.addEventListener('click', function() {
+                        // Désélectionner toutes les options
+                        document.querySelectorAll('.bonus-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        // Sélectionner cette option
+                        option.classList.add('selected');
+                    });
+                    bonusOptions.appendChild(option);
+                }
+            } else if (question.includes("différence")) {
+                // Si la question demande une différence de temps
+                const times = ["Moins de 0.5s", "0.5s à 1s", "1s à 2s", "2s à 5s", "Plus de 5s"];
+                times.forEach(time => {
+                    const option = document.createElement('div');
+                    option.className = 'bonus-option';
+                    option.textContent = time;
+                    option.addEventListener('click', function() {
+                        // Désélectionner toutes les options
+                        document.querySelectorAll('.bonus-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        // Sélectionner cette option
+                        option.classList.add('selected');
+                    });
+                    bonusOptions.appendChild(option);
+                });
+            } else if (question.includes("équipe")) {
+                // Si la question concerne une équipe
+                const teams = ["Ducati", "Yamaha", "Honda", "KTM", "Aprilia", "Suzuki"];
+                teams.forEach(team => {
+                    const option = document.createElement('div');
+                    option.className = 'bonus-option';
+                    option.textContent = team;
+                    option.addEventListener('click', function() {
+                        // Désélectionner toutes les options
+                        document.querySelectorAll('.bonus-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        // Sélectionner cette option
+                        option.classList.add('selected');
+                    });
+                    bonusOptions.appendChild(option);
+                });
+            }
+        }
+
+        // Charger les pronostics de l'utilisateur
+        function loadUserPredictions(gpId) {
+            const userPredictionsKey = `predictions_${currentUser.email}_${gpId}`;
+            const savedPredictions = localStorage.getItem(userPredictionsKey);
+            
+            if (savedPredictions) {
+                const predictions = JSON.parse(savedPredictions);
+                
+                // Remplir les sélecteurs
+                document.getElementById('q1-1').value = predictions.q1_1 || '';
+                document.getElementById('q1-2').value = predictions.q1_2 || '';
+                document.getElementById('q1-3').value = predictions.q1_3 || '';
+                
+                document.getElementById('q2-1').value = predictions.q2_1 || '';
+                document.getElementById('q2-2').value = predictions.q2_2 || '';
+                document.getElementById('q2-3').value = predictions.q2_3 || '';
+                
+                document.getElementById('sprint-1').value = predictions.sprint_1 || '';
+                document.getElementById('sprint-2').value = predictions.sprint_2 || '';
+                document.getElementById('sprint-3').value = predictions.sprint_3 || '';
+                
+                document.getElementById('race-1').value = predictions.race_1 || '';
+                document.getElementById('race-2').value = predictions.race_2 || '';
+                document.getElementById('race-3').value = predictions.race_3 || '';
+                
+                // Sélectionner l'option bonus si elle existe
+                if (predictions.bonus) {
+                    document.querySelectorAll('.bonus-option').forEach(option => {
+                        if (option.textContent === predictions.bonus) {
+                            option.classList.add('selected');
+                        }
+                    });
+                }
+            } else {
+                // Réinitialiser les sélecteurs
+                document.querySelectorAll('.rider-select').forEach(select => {
+                    select.value = '';
+                });
+                
+                // Désélectionner toutes les options bonus
+                document.querySelectorAll('.bonus-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+            }
+        }
+
+        // Valider les pronostics
+        function validatePredictions() {
+            resetValidation();
+            
+            let isValid = true;
+            
+            // Vérifier chaque catégorie indépendamment
+            const categories = [
+                { 
+                    ids: ['q1-1', 'q1-2', 'q1-3'], 
+                    errorId: 'q1-error',
+                    name: 'Qualification 1'
+                },
+                { 
+                    ids: ['q2-1', 'q2-2', 'q2-3'], 
+                    errorId: 'q2-error',
+                    name: 'Qualification 2'
+                },
+                { 
+                    ids: ['sprint-1', 'sprint-2', 'sprint-3'], 
+                    errorId: 'sprint-error',
+                    name: 'Sprint'
+                },
+                { 
+                    ids: ['race-1', 'race-2', 'race-3'], 
+                    errorId: 'race-error',
+                    name: 'Course'
+                }
+            ];
+            
+            categories.forEach(category => {
+                const categoryRiders = new Set();
+                let categoryHasError = false;
+                
+                category.ids.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    const value = select.value;
+                    
+                    if (value) {
+                        // Vérifier les doublons dans la catégorie
+                        if (categoryRiders.has(value)) {
+                            select.classList.add('duplicate');
+                            categoryHasError = true;
+                            isValid = false;
+                        } else {
+                            categoryRiders.add(value);
+                        }
+                    }
+                });
+                
+                // Afficher ou masquer le message d'erreur pour cette catégorie
+                if (categoryHasError) {
+                    document.getElementById(category.errorId).style.display = 'block';
+                }
+            });
+            
+            // Activer/désactiver le bouton de sauvegarde
+            savePredictionsBtn.disabled = !isValid;
+            
+            return isValid;
+        }
+
+        // Réinitialiser la validation
+        function resetValidation() {
+            document.querySelectorAll('.rider-select').forEach(select => {
+                select.classList.remove('duplicate');
+            });
+            
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.style.display = 'none';
+            });
+            
+            savePredictionsBtn.disabled = false;
+        }
+
+        // Sauvegarder les pronostics de l'utilisateur
+        function saveUserPredictions() {
+            if (!currentGP || !currentUser) return;
+            
+            const predictions = {
+                userEmail: currentUser.email,
+                userPseudo: currentUser.pseudo,
+                gpId: currentGP.id,
+                gpName: currentGP.name,
+                timestamp: new Date().toISOString(),
+                q1_1: document.getElementById('q1-1').value,
+                q1_2: document.getElementById('q1-2').value,
+                q1_3: document.getElementById('q1-3').value,
+                q2_1: document.getElementById('q2-1').value,
+                q2_2: document.getElementById('q2-2').value,
+                q2_3: document.getElementById('q2-3').value,
+                sprint_1: document.getElementById('sprint-1').value,
+                sprint_2: document.getElementById('sprint-2').value,
+                sprint_3: document.getElementById('sprint-3').value,
+                race_1: document.getElementById('race-1').value,
+                race_2: document.getElementById('race-2').value,
+                race_3: document.getElementById('race-3').value,
+                bonus: document.querySelector('.bonus-option.selected')?.textContent || '',
+                bonusQuestion: document.getElementById('bonusQuestion').textContent
+            };
+            
+            // Sauvegarder dans le localStorage
+            const userPredictionsKey = `predictions_${currentUser.email}_${currentGP.id}`;
+            localStorage.setItem(userPredictionsKey, JSON.stringify(predictions));
+            
+            // Mettre à jour la collection globale des pronostics
+            if (!allPredictions[currentUser.email]) {
+                allPredictions[currentUser.email] = {};
+            }
+            allPredictions[currentUser.email][currentGP.id] = predictions;
+            localStorage.setItem('allPredictions', JSON.stringify(allPredictions));
+            
+            predictionModal.style.display = 'none';
+            alert('Vos pronostics ont été enregistrés !');
+        }
+
+        // Exporter tous les pronostics vers Excel
+        function exportAllPredictionsToExcel() {
+            const data = [];
+            
+            // En-têtes
+            data.push([
+                'Utilisateur (Email)',
+                'Pseudo',
+                'Grand Prix',
+                'Date pronostic',
+                'Q1 - 1er',
+                'Q1 - 2ème',
+                'Q1 - 3ème',
+                'Q2 - 1er',
+                'Q2 - 2ème',
+                'Q2 - 3ème',
+                'Sprint - 1er',
+                'Sprint - 2ème',
+                'Sprint - 3ème',
+                'Course - 1er',
+                'Course - 2ème',
+                'Course - 3ème',
+                'Question Bonus',
+                'Réponse Bonus'
+            ]);
+            
+            // Données
+            Object.keys(allPredictions).forEach(userEmail => {
+                Object.keys(allPredictions[userEmail]).forEach(gpId => {
+                    const prediction = allPredictions[userEmail][gpId];
+                    data.push([
+                        userEmail,
+                        prediction.userPseudo || '',
+                        prediction.gpName,
+                        new Date(prediction.timestamp).toLocaleString('fr-FR'),
+                        prediction.q1_1,
+                        prediction.q1_2,
+                        prediction.q1_3,
+                        prediction.q2_1,
+                        prediction.q2_2,
+                        prediction.q2_3,
+                        prediction.sprint_1,
+                        prediction.sprint_2,
+                        prediction.sprint_3,
+                        prediction.race_1,
+                        prediction.race_2,
+                        prediction.race_3,
+                        prediction.bonusQuestion,
+                        prediction.bonus
+                    ]);
+                });
+            });
+            
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Pronostics');
+            XLSX.writeFile(wb, 'pronostics_motogp_2026.xlsx');
+        }
+
+        // Exporter les données des GP vers Excel
+        function exportGPDataToExcel() {
+            const data = [
+                ['ID', 'Nom du Grand Prix', 'Pays', 'Drapeau', 'Date', 'Statut']
+            ];
+            
+            grandPrix.forEach(gp => {
+                data.push([
+                    gp.id,
+                    gp.name,
+                    gp.country,
+                    gp.flag,
+                    gp.date,
+                    gp.status === 'upcoming' ? 'À venir' : 
+                    gp.status === 'ongoing' ? 'En cours' : 'Terminé'
+                ]);
+            });
+            
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Grands Prix');
+            XLSX.writeFile(wb, 'grands_prix_motogp_2026.xlsx');
+        }
+
+        // Exporter la liste des utilisateurs vers Excel
+        function exportUsersToExcel() {
+            const data = [
+                ['Pseudo', 'Email', 'Date d\'inscription', 'Administrateur']
+            ];
+            
+            allUsers.forEach(user => {
+                data.push([
+                    user.pseudo || '',
+                    user.email,
+                    new Date(user.registrationDate).toLocaleDateString('fr-FR'),
+                    user.isAdmin ? 'Oui' : 'Non'
+                ]);
+            });
+            
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Utilisateurs');
+            XLSX.writeFile(wb, 'utilisateurs_motogp_2026.xlsx');
+        }
+
+        // Configuration des clôtures
+
+        // Charger la configuration des clôtures pour tous les GP
+        function loadGPClosureConfigs() {
+            // Ne PAS initialiser automatiquement avec des dates fictives
+            // Laisser l'admin configurer manuellement
+            
+            // Charger le sélecteur de GP
+            configGPSelect.innerHTML = '';
+            grandPrix.forEach(gp => {
+                const option = document.createElement('option');
+                option.value = gp.id;
+                option.textContent = gp.name;
+                configGPSelect.appendChild(option);
+            });
+            
+            // Charger la configuration du premier GP
+            if (grandPrix.length > 0) {
+                loadGPClosureConfig(grandPrix[0].id);
+            }
+        }
+
+        // Charger la configuration des clôtures pour un GP spécifique
+        function loadGPClosureConfig(gpId) {
+            const gpConfig = closureConfigs[gpId] || {};
+            categoryConfigs.innerHTML = '';
+            
+            categories.forEach(category => {
+                const categoryConfig = document.createElement('div');
+                categoryConfig.className = 'category-config';
+                
+                // Calculer le statut actuel
+                const closureTime = gpConfig[category.id];
+                let statusIndicator = '⚪';
+                let statusClass = 'status-closed';
+                let timeRemainingText = 'Non configuré';
+                
+                if (closureTime) {
+                    const now = new Date();
+                    const closureDate = new Date(closureTime);
+                    
+                    if (now < closureDate) {
+                        const timeRemaining = closureDate - now;
+                        const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                        const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                        
+                        if (hoursRemaining < 2) {
+                            statusIndicator = '🟡';
+                            statusClass = 'status-closing';
+                            timeRemainingText = `Ferme dans ${hoursRemaining}h${minutesRemaining}m`;
+                        } else {
+                            statusIndicator = '🟢';
+                            statusClass = 'status-open';
+                            timeRemainingText = `Ferme dans ${hoursRemaining}h${minutesRemaining}m`;
+                        }
+                    } else {
+                        statusIndicator = '🔴';
+                        statusClass = 'status-closed';
+                        timeRemainingText = 'Clôturé';
+                    }
+                }
+                
+                // Préparer les valeurs des champs de saisie
+                let dateValue = '';
+                let timeValue = '';
+                
+                if (closureTime) {
+                    const closureDate = new Date(closureTime);
+                    // Format YYYY-MM-DD pour le champ date
+                    dateValue = closureDate.toISOString().split('T')[0];
+                    // Format HH:MM pour le champ time
+                    timeValue = closureDate.toTimeString().substring(0, 5);
+                }
+                
+                categoryConfig.innerHTML = `
+                    <div class="category-header">
+                        <h4>${category.name}</h4>
+                        <div class="category-status">
+                            <span class="status-indicator ${statusClass}">${statusIndicator}</span>
+                            <span>${timeRemainingText}</span>
+                        </div>
+                    </div>
+                    <div class="category-controls">
+                        <div class="control-group">
+                            <label for="${category.id}-date">Date de clôture</label>
+                            <input type="date" id="${category.id}-date" value="${dateValue}">
+                        </div>
+                        <div class="control-group">
+                            <label for="${category.id}-time">Heure de clôture</label>
+                            <input type="time" id="${category.id}-time" value="${timeValue}">
+                        </div>
+                        <div class="control-group">
+                            <button class="config-btn test" onclick="testCategoryClosure('${gpId}', '${category.id}')">Tester cette clôture</button>
+                        </div>
+                    </div>
+                `;
+                
+                categoryConfigs.appendChild(categoryConfig);
+            });
+        }
+
+        // Tester une clôture de catégorie spécifique
+        function testCategoryClosure(gpId, categoryId) {
+            const gpConfig = closureConfigs[gpId] || {};
+            const closureTime = gpConfig[categoryId];
+            const now = new Date();
+            
+            if (!closureTime) {
+                alert(`Aucune date de clôture définie pour ${categories.find(c => c.id === categoryId).name}`);
+                return;
+            }
+            
+            const closureDate = new Date(closureTime);
+            const timeRemaining = closureDate - now;
+            
+            if (timeRemaining > 0) {
+                const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                
+                if (hoursRemaining < 2) {
+                    alert(`🟡 ${categories.find(c => c.id === categoryId).name} ferme dans ${hoursRemaining}h${minutesRemaining}m`);
+                } else {
+                    alert(`🟢 ${categories.find(c => c.id === categoryId).name} est OUVERT (ferme dans ${hoursRemaining}h${minutesRemaining}m)`);
+                }
+            } else {
+                alert(`🔴 ${categories.find(c => c.id === categoryId).name} est FERMÉ`);
+            }
+        }
+
+        // Tester toutes les clôtures
+        function testAllCategoryClosures() {
+            testResults.style.display = 'block';
+            testResultsContent.innerHTML = '';
+            
+            const selectedGP = configGPSelect.value;
+            const gpConfig = closureConfigs[selectedGP] || {};
+            
+            categories.forEach(category => {
+                const closureTime = gpConfig[category.id];
+                const now = new Date();
+                
+                const resultItem = document.createElement('div');
+                resultItem.className = 'test-result-item';
+                
+                if (!closureTime) {
+                    resultItem.innerHTML = `
+                        <span>${category.name}</span>
+                        <span class="test-status" style="color: #6c757d;">⚪ NON CONFIGURÉ</span>
+                    `;
+                } else {
+                    const closureDate = new Date(closureTime);
+                    const timeRemaining = closureDate - now;
+                    
+                    // Afficher aussi la date et l'heure configurées
+                    const configuredDateTime = closureDate.toLocaleString('fr-FR');
+                    
+                    if (timeRemaining > 0) {
+                        const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                        const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                        
+                        if (hoursRemaining < 2) {
+                            resultItem.innerHTML = `
+                                <span>${category.name}<br><small>${configuredDateTime}</small></span>
+                                <span class="test-status" style="color: #ffc107;">🟡 FERME DANS ${hoursRemaining}h${minutesRemaining}m</span>
+                            `;
+                        } else {
+                            resultItem.innerHTML = `
+                                <span>${category.name}<br><small>${configuredDateTime}</small></span>
+                                <span class="test-status" style="color: #28a745;">🟢 OUVERT (${hoursRemaining}h${minutesRemaining}m)</span>
+                            `;
+                        }
+                    } else {
+                        resultItem.innerHTML = `
+                            <span>${category.name}<br><small>${configuredDateTime}</small></span>
+                            <span class="test-status" style="color: #dc3545;">🔴 FERMÉ</span>
+                        `;
+                    }
+                }
+                
+                testResultsContent.appendChild(resultItem);
+            });
+        }
+
+        // Réinitialiser les configurations aux valeurs par défaut
+        function resetClosureConfigsToDefaults() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser toutes les configurations de ce GP ?')) {
+                const selectedGP = configGPSelect.value;
+                
+                // Supprimer la configuration de ce GP
+                if (closureConfigs[selectedGP]) {
+                    delete closureConfigs[selectedGP];
+                }
+                
+                localStorage.setItem('closureConfigs', JSON.stringify(closureConfigs));
+                loadGPClosureConfig(selectedGP);
+                alert('Configurations réinitialisées. Veuillez configurer manuellement les dates et heures.');
+            }
+        }
+
+        // Sauvegarder toutes les configurations
+        function saveAllClosureConfigs() {
+            const selectedGP = configGPSelect.value;
+            
+            categories.forEach(category => {
+                const dateInput = document.getElementById(`${category.id}-date`);
+                const timeInput = document.getElementById(`${category.id}-time`);
+                
+                if (dateInput && timeInput && dateInput.value && timeInput.value) {
+                    const closureDateTime = new Date(`${dateInput.value}T${timeInput.value}`);
+                    
+                    if (!closureConfigs[selectedGP]) {
+                        closureConfigs[selectedGP] = {};
+                    }
+                    
+                    closureConfigs[selectedGP][category.id] = closureDateTime.toISOString();
+                }
+            });
+            
+            localStorage.setItem('closureConfigs', JSON.stringify(closureConfigs));
+            alert('Toutes les configurations ont été sauvegardées');
+            loadGPClosureConfig(selectedGP);
+        }
+        
+        // Fonction pour déboguer - afficher les configs dans la console
+        function debugClosureConfigs() {
+            console.log('Closure Configs:', closureConfigs);
+            console.log('Selected GP:', configGPSelect.value);
+        }
+    </script>
+</body>
+</html>
